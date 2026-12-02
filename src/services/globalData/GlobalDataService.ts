@@ -62,6 +62,7 @@ const rewardTokens = [
   { symbol: "pmUSD", address: COMMON_ERC20S.pmUSD },
   { symbol: "BOLD", address: COMMON_ERC20S.BOLD },
   { symbol: "SDT", address: COMMON_ERC20S.SDT },
+  { symbol: "fxUSD", address: COMMON_ERC20S.fxUSD },
 ]
 
 const MAX_VOLATILE_PEG_PRICE_TIMESTAMP_SKEW_SECONDS = 5 * 60
@@ -550,7 +551,8 @@ export class GlobalDataService {
             })!
 
             fxnData.rewardCoins.forEach((rewardCoin, i) => {
-              const key = rewardTokens.find((rewardToken) => rewardToken.address.toLowerCase() === rewardCoin.address.toLowerCase())!.symbol
+              const key =
+                rewardTokens.find((rewardToken) => rewardToken.address.toLowerCase() === rewardCoin.address.toLowerCase())?.symbol ?? rewardCoin.symbol
               // Convex can list the same reward token several times (e.g. two FXN distributors on USDC/fxUSD):
               // accumulate instead of assigning, otherwise the last entry (possibly 0) overwrites the real APR.
               projectedAPR[key] = (projectedAPR[key] ?? 0) + fxnData.rewardAprs[i] * ((100 - rewardCut) / 100)

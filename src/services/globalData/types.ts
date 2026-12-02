@@ -92,7 +92,7 @@ export type PendleApiReturn = {
 }
 
 export type ConvexFxnApiReturn = {
-  pools?: { augmentedPoolData: { curvePoolData?: { address: string }; rewardCoins: { address: string }[]; rewardAprs: number[] }[] }
+  pools?: { augmentedPoolData: { curvePoolData?: { address: string }; rewardCoins: { address: string; symbol: string }[]; rewardAprs: number[] }[] }
   error?: any
 }
 
