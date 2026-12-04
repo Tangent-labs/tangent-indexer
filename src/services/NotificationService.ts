@@ -64,10 +64,11 @@ export class NotificationService {
       message: message || error instanceof Error ? error?.message : "Unknown error",
       data: prepareSerialize(error),
     }
+    console.error(`[${action}] execution ${executionkey}:`, message ?? "", error)
     try {
       let notifErrorMessage = message
       if (!notifErrorMessage) {
-        notifErrorMessage = `Error in points process : ${action}, error: ${(error?.message?.length || 0) > 100 ? error?.message.slice(0, 100) + "..." : error?.message} `
+        notifErrorMessage = `Error in points process : ${action}, error: ${error?.message} `
       }
 
       await this.sendErrorNotification(notifErrorMessage)

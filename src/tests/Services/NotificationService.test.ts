@@ -237,7 +237,7 @@ describe("NotificationService", () => {
       })
     })
 
-    it("should handle long error messages by truncating them", async () => {
+    it("should send long error messages in full", async () => {
       const executionKey = "test-execution-key"
       const action = "POINTS_FETCH_PRICES" as NotificationBotAction
       const longErrorMessage = "A".repeat(150)
@@ -252,14 +252,8 @@ describe("NotificationService", () => {
         action,
       })
 
-      // The current implementation has a bug in the logic: error?.message?.length || 0 > 100
-      // This evaluates as (error?.message?.length) || (0 > 100), which is always truthy for long messages
-      // So it will always use the full message, not truncated
-      expect(mockTelegramNotifierService.sendError).toHaveBeenCalledWith(
-        expect.stringContaining(
-          "Error in points process : POINTS_FETCH_PRICES, error: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA... "
-        )
-      )
+      expect(mockTelegramNotifierService.sendError).toHaveBeenCalledWith(`Error in points process : POINTS_FETCH_PRICES, error: ${longErrorMessage} `)
+      expect(mockConsoleError).toHaveBeenCalledWith("[POINTS_FETCH_PRICES] execution test-execution-key:", "", error)
     })
 
     it("should handle telegram notification errors gracefully", async () => {

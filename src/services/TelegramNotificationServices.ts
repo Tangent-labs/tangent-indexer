@@ -74,7 +74,12 @@ export class TelegramNotifierService {
    * @returns Promise<boolean> - Returns true if message was sent successfully
    */
   async sendError(message: string): Promise<boolean> {
-    return this.sendMessage(`${message}`)
+    // Telegram caps messages at 4096 chars; escaping can at most double the length, so 2000 raw chars stays under it
+    let ok = true
+    for (let i = 0; i < message.length; i += 2000) {
+      ok = (await this.sendMessage(message.slice(i, i + 2000))) && ok
+    }
+    return ok
   }
 
   escapeMarkdownV2(message: string): string {
