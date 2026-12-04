@@ -9,7 +9,7 @@ import { INDEXER_EXECUTION_NAMES } from "../../type/indexerExecution.js"
 
 dotenv.config()
 
-const IR_RC_INTERVAL_MIN = Number(process.env.IR_RC_INTERVAL_MIN ?? 5)
+const IR_RC_INTERVAL_MIN = Number(process.env.IR_RC_INTERVAL_MIN ?? 60)
 
 async function main() {
   const { addresses, onchainTxBotService, indexerExecutionLogService } = await setup()
