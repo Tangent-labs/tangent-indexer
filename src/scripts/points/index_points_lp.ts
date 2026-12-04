@@ -47,6 +47,8 @@ async function main() {
         await prismaClient.$transaction(
           async (dbTransaction) => {
             setTransaction(dbTransaction as TransactionPrisma)
+            // compute_user_points can exceed the DB default statement_timeout (57014); scoped to this transaction only
+            await dbTransaction.$executeRawUnsafe(`SET LOCAL statement_timeout = '10min'`)
             await userPointsService.retrieveUserAddressesFromTransfers(startBlock, endBlock)
             const blockDates = await fetchBlockTimestamps([startBlock, endBlock], indexerConfig.provider.chainRpc[bestProviderIndex])
 
