@@ -1,4 +1,4 @@
-import { Contract, formatEther, formatUnits, Interface, JsonRpcProvider, Signer } from "ethers"
+import { Contract, formatEther, formatUnits, Interface, JsonRpcProvider, parseEther, Signer } from "ethers"
 
 import IPegKeeperV2 from "../abis/IPegKeeperV2.json" with { type: "json" }
 import IRCalculator from "../abis/IRCalculator.json" with { type: "json" }
@@ -17,10 +17,12 @@ const pegKeepersKnowErrors = ["Regulator ban", "peg unprofitable"]
 // Absolute floor kills noise on small values (0.2% -> 0.4% is +100% but only 0.2pp).
 const IR_MIN_ABS_PP = 0.5
 const IR_MIN_REL_PCT = 25
-const RC_MIN_ABS_PP = 1
+const RC_MIN_ABS_PP = 9
 const RC_MIN_REL_PCT = 25
-// Skip IR/RC checkpoints during gas spikes; override with MAX_GAS_PRICE_GWEI.
-const MAX_GAS_PRICE_GWEI = Number(process.env.MAX_GAS_PRICE_GWEI ?? 1.2)
+// IR/RC checkpoints are not urgent: only send when gas is cheap; override with MAX_GAS_PRICE_GWEI.
+const MAX_GAS_PRICE_GWEI = Number(process.env.MAX_GAS_PRICE_GWEI ?? 0.5)
+// Markets with less debt than this are not worth a checkpoint. Debt shares ~ USG (index >= 1, so a slight underestimate).
+const MIN_DEBT_SHARES = parseEther(process.env.IR_RC_MIN_DEBT_USG ?? "1000")
 
 /** last/next as fractions (0.05 = 5%). */
 export function shouldCheckpoint(last: number, next: number, minAbsPP: number, minRelPct: number) {
@@ -38,6 +40,7 @@ export type IRAndRC = {
   newIR: string
   lastRC: string
   newRC: string
+  totalDebtShares: string
 }
 
 export type OnchainTxBotStruct = {
@@ -157,6 +160,8 @@ export class OnchainTxBotService {
 
     for (let i = 0; i < irsAndRcs.length; i++) {
       const { lastIR, newIR, lastRC, newRC } = irsAndRcs[i]
+      // Skip (near-)empty markets: nothing meaningful accrues, and RC is never updated without rewards to process.
+      if (BigInt(irsAndRcs[i].totalDebtShares) < MIN_DEBT_SHARES) continue
       if (shouldCheckpoint(Number(formatEther(lastIR)), Number(formatEther(newIR)), IR_MIN_ABS_PP, IR_MIN_REL_PCT)) {
         irToCheckpoint.push(markets[i])
       }
